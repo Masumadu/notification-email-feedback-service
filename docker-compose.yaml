@@ -1,0 +1,15 @@
+version: "3.8"
+services:
+  consumer:
+    image: sms-feedback-service:latest
+    container_name: "sms-feedback-consumer"
+    restart: on-failure
+    env_file:
+      - .env
+    command: ./start_consumer.sh
+    networks:
+      - sms_service
+
+networks:
+  sms_service:
+    name: sms_network
