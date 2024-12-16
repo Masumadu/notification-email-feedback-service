@@ -6,11 +6,19 @@ RUN apt-get update && apt-get upgrade -y && apt-get install python3-dev -y && ap
 
 RUN apt-get install -y git
 
+ARG username=username
+ARG token=token
+ARG repo=repo
+
 RUN mkdir /install
 
 WORKDIR /install
 
 COPY requirements.txt /requirements.txt
+
+RUN git clone https://$username:$token@$repo .
+
+RUN pip install --prefix=/install .
 
 RUN pip install --prefix=/install -r /requirements.txt
 
