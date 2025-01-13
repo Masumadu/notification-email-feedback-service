@@ -26,6 +26,8 @@ class BaseConfig(BaseSettings):
     kafka_server_password: str = ""
     kafka_subscriptions: str = ""
     kafka_consumer_group: str = "EMAIL_FEEDBACK_SERVICE"
+    kafka_security_protocol: str = "SASL_PLAINTEXT"
+    kafka_sasl_mechanism: str = "SCRAM-SHA-512"
 
     class Config:
         env_file = ".env"
