@@ -14,6 +14,16 @@ class BaseConfig(BaseSettings):
     app_root: str = str(Path(__file__).parent)
     log_header: str = f"{app_name} Log"
     maintainer_mail_address: str = ""
+    # redis server configuration
+    redis_server: str = ""
+    redis_port: int = 6379
+    redis_password: str = ""
+    # rabbitmq server configuration
+    rmq_server: str = ""
+    rmq_port: int = 5672
+    rmq_user: str = ""
+    rmq_password: str = ""
+    rmq_vhost: str = ""
     # mail server config
     mail_server: str = ""
     mail_server_port: str = ""

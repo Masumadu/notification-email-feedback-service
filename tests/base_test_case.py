@@ -33,4 +33,6 @@ class BaseTestCase(MockSideEffects):
 
     def setup_patches(self, mocker, **kwargs):
         mocker.patch("app.core.log.MailHandler.send_mail")
-        mocker.patch("app.controllers.v1.feedback_controller.publish_to_kafka")
+        mocker.patch(
+            "app.controllers.v1.feedback_controller.KafkaPublisher.publish_to_kafka"
+        )

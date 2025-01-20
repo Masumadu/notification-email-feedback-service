@@ -1,9 +1,11 @@
 from collections import defaultdict
 
 from fastapi import status
+from fastapi.logger import logger
 
 from app.constants import EMAIL_CALLBACK_RESPONSE
-from app.producer import publish_to_kafka
+from app.core.exceptions import AppException
+from app.producer import KafkaPublisher
 from app.utils import http_request_with_exc_handler
 
 
@@ -46,8 +48,18 @@ class FeedbackController:
                 "status": result.status_code,
                 "success": True if result.status_code == status.HTTP_200_OK else False,
             }
-        publish_to_kafka(
-            EMAIL_CALLBACK_RESPONSE,
-            {"email_id": email_id, "user_id": user_id, "url": url, **data},
-        )
+        self.publish_feedback(user_id=user_id, email_id=email_id, url=url, data=data)
         return None
+
+    def publish_feedback(self, user_id: str, email_id: str, url: str, data: dict):
+        from app.tasks import retry_task
+
+        message = {
+            "data": {"email_id": email_id, "user_id": user_id, "url": url, **data},
+            "metadata": {"topic": EMAIL_CALLBACK_RESPONSE},
+        }
+        try:
+            KafkaPublisher.publish_to_kafka(topic=EMAIL_CALLBACK_RESPONSE, value=message)
+        except AppException.BadRequestException:
+            retry_task(data=message)
+            logger.error(f"FeedbackPublishError{email_id, data}")

@@ -40,7 +40,8 @@ if __name__ == "__main__":
         from app.controllers.v1 import FeedbackController
 
         for msg in consumer:
-            data = json.loads(msg.value)
+            message = json.loads(msg.value)
+            data = message.get("data")
             email_id = data.get("email_id")
             loguru_logger.info(
                 f"EmailFeedback[{settings.app_name}({settings.app_env}) | Email({email_id}) | received]"  # noqa

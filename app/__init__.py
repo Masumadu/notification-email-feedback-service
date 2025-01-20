@@ -4,7 +4,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 
 from app.core.exceptions import AppException, AppExceptionCase, app_exception_handler
+from app.core.extensions import celery
 from app.core.log import log_config
+from app.producer import KafkaPublisher
 from config import settings
 
 
@@ -46,4 +48,17 @@ def register_event(app):
     async def startup():
         pass
 
+    @app.on_event("shutdown")
+    async def shutdown():
+        KafkaPublisher.close()
+
     return None
+
+
+def init_celery():
+    class ContextTask(celery.Task):
+        def __call__(self, *args, **kwargs):
+            return self.run(*args, **kwargs)
+
+    celery.Task = ContextTask
+    return celery
