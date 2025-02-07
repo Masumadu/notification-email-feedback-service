@@ -2,8 +2,8 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
+from quantum_notify_auth import constants
 
-from app import constants
 from app.controllers.v1 import FeedbackController
 from tests.data import FeedbackTestData
 from tests.utils import MockSideEffects

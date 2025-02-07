@@ -2,11 +2,11 @@ from collections import defaultdict
 
 from fastapi import status
 from fastapi.logger import logger
+from quantum_notify_auth.constants import EMAIL_CALLBACK_RESPONSE
+from quantum_notify_auth.exceptions import AppException
+from quantum_notify_auth.utils import http_request_with_exc_handler
 
-from app.constants import EMAIL_CALLBACK_RESPONSE
-from app.core.exceptions import AppException
 from app.producer import KafkaPublisher
-from app.utils import http_request_with_exc_handler
 
 
 class FeedbackController:
@@ -15,10 +15,11 @@ class FeedbackController:
         data = self.feedback_data(feedbacks)
         callback_data = self.request_data(obj_data.get("email_id"), data)
         return self.call_webhook(
-            obj_data.get("user_id"),
-            obj_data.get("email_id"),
-            obj_data.get("webhook_url"),
-            callback_data,
+            user_id=obj_data.get("user_id"),
+            email_id=obj_data.get("email_id"),
+            url=obj_data.get("webhook_url"),
+            count_=len(feedbacks),
+            callback_data=callback_data,
         )
 
     def feedback_data(self, feedbacks: list):
@@ -37,25 +38,34 @@ class FeedbackController:
         }
 
     # noinspection PyMethodMayBeStatic
-    def call_webhook(self, user_id: str, email_id: str, url: str, callback_data: dict):
-        result = http_request_with_exc_handler(
+    def call_webhook(
+        self, user_id: str, email_id: str, url: str, count_: int, callback_data: dict
+    ):
+        resp_status, resp_data = http_request_with_exc_handler(
             url=url, method="post", json=callback_data, raise_exc=False
         )
-        if isinstance(result, str):
-            data = {"status": status.HTTP_500_INTERNAL_SERVER_ERROR, "error": result}
+        if resp_status == status.HTTP_200_OK:
+            data = {"status": resp_status, "success": True, "comment": resp_data}
         else:
-            data = {
-                "status": result.status_code,
-                "success": True if result.status_code == status.HTTP_200_OK else False,
-            }
-        self.publish_feedback(user_id=user_id, email_id=email_id, url=url, data=data)
+            data = {"status": resp_status, "success": False, "error": resp_data}
+        self.publish_feedback(
+            user_id=user_id, email_id=email_id, url=url, count_=count_, data=data
+        )
         return None
 
-    def publish_feedback(self, user_id: str, email_id: str, url: str, data: dict):
+    def publish_feedback(
+        self, user_id: str, email_id: str, url: str, count_: int, data: dict
+    ):
         from app.tasks import retry_task
 
         message = {
-            "data": {"email_id": email_id, "user_id": user_id, "url": url, **data},
+            "data": {
+                "email_id": email_id,
+                "user_id": user_id,
+                "url": url,
+                "feedback_count": count_,
+                **data,
+            },
             "metadata": {"topic": EMAIL_CALLBACK_RESPONSE},
         }
         try:

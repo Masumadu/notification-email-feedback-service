@@ -2,8 +2,8 @@ from logging.config import dictConfig
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
+from quantum_notify_auth.exceptions import AppExceptionCase, app_exception_handler
 
-from app.core.exceptions import AppException, AppExceptionCase, app_exception_handler
 from app.core.extensions import celery
 from app.core.log import log_config
 from app.producer import KafkaPublisher
