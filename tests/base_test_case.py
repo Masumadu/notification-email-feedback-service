@@ -32,7 +32,7 @@ class BaseTestCase(MockSideEffects):
         self.feedback_controller = FeedbackController()
 
     def setup_patches(self, mocker, **kwargs):
-        mocker.patch("app.core.log.MailHandler.send_mail")
+        mocker.patch("quantum_notify_auth.log.MailHandler.send_mail")
         mocker.patch(
             "app.controllers.v1.feedback_controller.KafkaPublisher.publish_to_kafka"
         )

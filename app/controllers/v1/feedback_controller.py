@@ -1,9 +1,8 @@
 from collections import defaultdict
 
 from fastapi import status
-from fastapi.logger import logger
 from quantum_notify_auth.constants import EMAIL_CALLBACK_RESPONSE
-from quantum_notify_auth.exceptions import AppException
+from quantum_notify_auth.exceptions import AppException, error_log
 from quantum_notify_auth.utils import http_request_with_exc_handler
 
 from app.producer import KafkaPublisher
@@ -72,4 +71,4 @@ class FeedbackController:
             KafkaPublisher.publish_to_kafka(topic=EMAIL_CALLBACK_RESPONSE, value=message)
         except AppException.BadRequestException:
             retry_task(data=message)
-            logger.error(f"FeedbackPublishError{email_id, data}")
+            error_log(f"FeedbackPublishError{email_id, data}")

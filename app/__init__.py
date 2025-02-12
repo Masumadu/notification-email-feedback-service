@@ -3,15 +3,15 @@ from logging.config import dictConfig
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from quantum_notify_auth.exceptions import AppExceptionCase, app_exception_handler
+from quantum_notify_auth.log import log_config
 
 from app.core.extensions import celery
-from app.core.log import log_config
 from app.producer import KafkaPublisher
 from config import settings
 
 
 def create_app(**kwargs):
-    dictConfig(log_config())
+    dictConfig(log_config(settings))
     app = FastAPI(
         title=settings.app_name,
         description="service for sending sms feedback",
