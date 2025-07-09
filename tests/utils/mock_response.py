@@ -1,3 +1,5 @@
+from amqp import exceptions as amq_exc
+from quantum_notify_auth.exceptions import AppException
 from requests.exceptions import RequestException
 
 
@@ -13,23 +15,11 @@ class MockResponse:
         return self._json
 
     @property
-    def text(self):
-        return self._text
-
-    @property
-    def content(self):
-        return self._content
-
-    @property
     def headers(self):
         return self._headers
 
 
 class MockSideEffects:
-    # noinspection PyMethodMayBeStatic
-    def mock_decode_token(self, id: str):
-        return {"id": id, "preferred_username": id}
-
     def request_response(self, *args, **kwargs):
         return MockResponse(
             status_code=200,
@@ -39,3 +29,11 @@ class MockSideEffects:
 
     def request_exc(self, *args, **kwargs):
         raise RequestException()
+
+    # noinspection PyMethodMayBeStatic
+    def mock_kafka_exception(self, *args, **kwargs):
+        raise AppException.BadRequestException(error_message="kafka error")
+
+    # noinspection PyMethodMayBeStatic
+    def mock_amp_exception(self, *args, **kwargs):
+        raise amq_exc.AMQPError("celery error")
