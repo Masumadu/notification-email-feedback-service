@@ -36,4 +36,4 @@ class BaseTestCase(MockSideEffects):
         mocker.patch(
             "app.controllers.v1.feedback_controller.KafkaPublisher.publish_to_kafka"
         )
-        mocker.patch("app.tasks.kafka_recovery_task.celery")
+        mocker.patch("app.tasks.recovery_task.celery")

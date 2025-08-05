@@ -37,7 +37,7 @@ class TestFeedbackController(BaseTestCase):
         assert result is None
 
     @pytest.mark.controller
-    @mock.patch("app.tasks.kafka_recovery_task.celery.send_task")
+    @mock.patch("app.tasks.recovery_task.celery.send_task")
     @mock.patch("app.controllers.v1.feedback_controller.KafkaPublisher.publish_to_kafka")
     def test_callback_celery_exc(self, mock_kafka, mock_celery, test_app):
         with mock.patch("quantum_notify_auth.utils.util.requests.request") as http:
