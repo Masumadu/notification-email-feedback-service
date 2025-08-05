@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from fastapi import status
-from quantum_notify_auth.constants import EMAIL_CALLBACK_RESPONSE
+from quantum_notify_auth.constants import EMAIL_CALLBACK_RESPONSE, KAFKA_RECOVERY_QUEUE
 from quantum_notify_auth.exceptions import AppException, error_log
 from quantum_notify_auth.utils import http_request_with_exc_handler
 
@@ -55,7 +55,7 @@ class FeedbackController:
     def publish_feedback(
         self, user_id: str, email_id: str, url: str, count_: int, data: dict
     ):
-        from app.tasks import retry_task
+        from app.tasks import send_to_recovery_queue
 
         message = {
             "data": {
@@ -70,5 +70,5 @@ class FeedbackController:
         try:
             KafkaPublisher.publish_to_kafka(topic=EMAIL_CALLBACK_RESPONSE, value=message)
         except AppException.BadRequestException:
-            retry_task(data=message)
+            send_to_recovery_queue(data=message, queue=KAFKA_RECOVERY_QUEUE)
             error_log(f"FeedbackPublishError{email_id, data}")
